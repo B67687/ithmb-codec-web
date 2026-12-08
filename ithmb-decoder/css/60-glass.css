@@ -1,0 +1,1726 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   LAYER 6 · GLASS MATERIALS
+   Approved Medium glassmorphism surfaces, fallbacks and reduced-motion rules.
+   ═══════════════════════════════════════════════════════════════════════ */
+/* ═══════════════════════════════════════════════════════════════════════════
+   Glassmorphism — approved "Medium" level (v2 design-lab), Apple-like restraint
+   ───────────────────────────────────────────────────────────────────────────
+   Glass floats, information sits: only floating chrome gets a backdrop pass.
+   All information-carrying cards (result cards, content cards, bands) stay
+   opaque. Values mirror the approved Medium sheet: blur 16px, nav tint
+   .54/.50 (light/dark), hairline ring .24. Tune at token level only.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ---------- Nav: near-opaque at the top; glass only once scrolled ---------- */
+/* At the top the nav does no backdrop work at all. The is-scrolled class is
+   toggled by nav.ts with a passive, rAF-throttled scroll listener. */
+body .top-nav {
+  background: var(--glass-nav-top-bg);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  transition: none;
+}
+:root[data-theme="dark"] body .top-nav {
+  background: var(--glass-nav-top-bg);
+  border-bottom-color: var(--glass-nav-hairline);
+}
+body.is-scrolled .top-nav {
+  background: var(--glass-nav-bg);
+  -webkit-backdrop-filter: saturate(180%) blur(var(--glass-blur));
+  backdrop-filter: saturate(180%) blur(var(--glass-blur));
+  box-shadow: inset 0 -1px 0 var(--glass-nav-hairline);
+  border-bottom-color: transparent;
+}
+:root[data-theme="dark"] body.is-scrolled .top-nav {
+  background: var(--glass-nav-bg);
+  box-shadow: inset 0 -1px 0 var(--glass-nav-hairline);
+}
+
+/* ---------- Floating viewer chrome ---------- */
+body.decoder-page .big-stage__meta,
+body.decoder-page #viewer-header {
+  background: var(--glass-float);
+  -webkit-backdrop-filter: saturate(var(--glass-saturate)) blur(var(--glass-blur));
+  backdrop-filter: saturate(var(--glass-saturate)) blur(var(--glass-blur));
+  box-shadow: inset 0 0 0 1px var(--glass-ring);
+}
+body.decoder-page .big-stage__arrow {
+  background: var(--glass-arrow);
+  -webkit-backdrop-filter: saturate(var(--glass-saturate)) blur(var(--glass-blur));
+  backdrop-filter: saturate(var(--glass-saturate)) blur(var(--glass-blur));
+  box-shadow: inset 0 0 0 1px var(--glass-ring);
+}
+body.decoder-page .big-stage__film,
+body.decoder-page #viewer-filmstrip {
+  background: var(--glass-film);
+  -webkit-backdrop-filter: saturate(var(--glass-saturate)) blur(var(--glass-blur));
+  backdrop-filter: saturate(var(--glass-saturate)) blur(var(--glass-blur));
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px var(--glass-ring);
+}
+
+/* ---------- Toolbar segmented control ---------- */
+body.decoder-page .segmented {
+  background: var(--glass-seg);
+  -webkit-backdrop-filter: saturate(var(--glass-saturate)) blur(var(--glass-blur));
+  backdrop-filter: saturate(var(--glass-saturate)) blur(var(--glass-blur));
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+:root[data-theme="dark"] body.decoder-page .segmented {
+  box-shadow: inset 0 0 0 1px var(--glass-ring);
+}
+body.decoder-page .segmented .is-on {
+  background: var(--glass-seg-on);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+}
+
+/* ---------- Reduced motion: the scroll-state tint must not animate ---------- */
+@media (prefers-reduced-motion: reduce) {
+  body .top-nav,
+  body.is-scrolled .top-nav {
+    transition: none !important;
+  }
+}
+
+/* ---------- Fallback: no backdrop-filter → current opaque surfaces ---------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  body.is-scrolled .top-nav {
+    background: var(--glass-nav-top-bg);
+    box-shadow: inset 0 -1px 0 var(--glass-nav-hairline);
+  }
+  body.decoder-page .big-stage__meta,
+  body.decoder-page #viewer-header,
+  body.decoder-page body.decoder-page .big-stage__arrow {
+    background: rgba(255, 255, 255, 0.14);
+  }
+  body.decoder-page .big-stage__film,
+  body.decoder-page #viewer-filmstrip {
+    background: rgba(10, 10, 12, 0.62);
+  }
+  body.decoder-page .segmented {
+    background: var(--fog);
+    box-shadow: none;
+  }
+  :root[data-theme="dark"] body.decoder-page .segmented {
+    background: #2c2c2e;
+  }
+  body.decoder-page .segmented .is-on {
+    background: #fff;
+  }
+  :root[data-theme="dark"] body.decoder-page .segmented .is-on {
+    background: #3a3a3c;
+  }
+}
+
+/* Final failure-thumb decision: muted glyph colour. Legacy ID-specificity
+   rules above set failed filmstrip svgs to amber; the owner decision is
+   neutral/muted — no amber or red in the tile. */
+#viewer-filmstrip .filmstrip-thumb.failed svg.film-thumb-fail__glyph {
+  color: var(--viewer-tile-glyph);
+}
+
+/* global screen-reader-only utility: footer/CTA "(opens in a new tab)" hints
+   must never render visibly outside the decoder page either. */
+.sr-only:not(:focus):not(:active) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+body.decoder-page #viewer-container {
+  background-color: var(--viewer-bg);
+  /* Short page-coloured fades at the band edges turn the hard page→viewer
+     transition into a gradient; the radial glow adds the inner light. */
+  background-image: linear-gradient(180deg, var(--viewer-edge) 0, rgba(0, 0, 0, 0) 44px),
+    linear-gradient(0deg, var(--viewer-edge) 0, rgba(0, 0, 0, 0) 40px), var(--viewer-glow);
+  background-repeat: no-repeat, no-repeat, no-repeat;
+  background-size: 100% 44px, 100% 40px, cover;
+  background-position: center top, center bottom, center top;
+  color: #f5f5f7;
+}
+:root[data-theme="dark"] body.decoder-page #viewer-container {
+  background-color: var(--viewer-bg);
+}
+
+/* The light-mode card floats on a deep neutral band now: keep its text colours
+   on the dark side of the scale (measured over the composited glass) and lift
+   the glass slightly so muted copy stays legible. */
+/* Slightly wider failure card on phones (arrows keep their clearance). */
+@media (max-width: 560px) {
+  body.decoder-page #viewer-stage > .viewer-stage-content > .viewer-placeholder {
+    width: min(520px, calc(100% - 72px));
+  }
+}
+body.decoder-page .failure-info {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  text-align: left;
+  color: #f5f5f7;
+}
+body.decoder-page .failure-info--card {
+  gap: 5px;
+  padding: 10px 0 2px;
+  color: var(--text);
+}
+body.decoder-page .failure-info__head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+body.decoder-page .failure-info__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #f5f5f7;
+}
+body.decoder-page .failure-info--card .failure-info__title {
+  color: var(--text);
+}
+body.decoder-page .failure-info__meta {
+  margin: 0;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.58);
+  font-variant-numeric: tabular-nums;
+}
+body.decoder-page .failure-info__why {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.74);
+}
+body.decoder-page .failure-info--card .failure-info__why {
+  color: var(--muted);
+}
+body.decoder-page .failure-info__links {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.55);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+}
+
+/* The middle dots were inline separators; the flex gap replaces them so the
+   links wrap cleanly on phones without a dangling dot. */
+body.decoder-page .failure-info__links > span[aria-hidden="true"] {
+  display: none;
+}
+body.decoder-page .failure-info__links a,
+body.decoder-page .failure-info__candidates,
+body.decoder-page .failure-info__copy,
+body.decoder-page .failure-info__try {
+  color: #6cb4ff;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+body.decoder-page .failure-info__links a:hover,
+body.decoder-page .failure-info__candidates:hover,
+body.decoder-page .failure-info__copy:hover,
+body.decoder-page .failure-info__try:hover {
+  color: #8cc6ff;
+}
+body.decoder-page .failure-info__candidates,
+body.decoder-page .failure-info__copy,
+body.decoder-page .failure-info__try {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   AMBIENT VIEWER LIGHT (YouTube-style, main image viewer only)
+   The decoded image's own colours are sampled locally into --ambient-1/2/3
+   and bleed into the band behind the stage. Gradients only (no blur filter),
+   absolutely positioned so viewer/filmstrip geometry never moves.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+body.decoder-page #viewer-container {
+  position: relative;
+  isolation: isolate;
+  transition: --ambient-1 600ms ease, --ambient-2 600ms ease, --ambient-3 600ms ease;
+}
+body.decoder-page #viewer-container::before,
+body.decoder-page #viewer-container::after {
+  content: "";
+  position: absolute;
+  inset: 0 -6%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+body.decoder-page #viewer-container[data-ambient="on"]::before {
+  opacity: 1;
+  background: radial-gradient(
+      46% 92% at 2% 48%,
+      color-mix(in srgb, var(--ambient-1) var(--ambient-mix), transparent) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      46% 92% at 98% 52%,
+      color-mix(in srgb, var(--ambient-2) var(--ambient-mix), transparent) 0%,
+      transparent 72%
+    );
+}
+body.decoder-page #viewer-container[data-ambient="on"]::after {
+  opacity: 0.6;
+  background: radial-gradient(
+    56% 64% at 50% 2%,
+    color-mix(in srgb, var(--ambient-3) var(--ambient-mix-strong), transparent) 0%,
+    transparent 76%
+  );
+}
+
+/* Content always paints above the glow. */
+body.decoder-page #viewer-container > * {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.decoder-page #viewer-container {
+    transition: none;
+  }
+  body.decoder-page #viewer-container::before,
+  body.decoder-page #viewer-container::after {
+    transition: none;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   LIGHT-BAND SURFACE SYSTEM (UI4)
+   In light mode the viewer band is a page-family light neutral, so every
+   floating surface (meta pill, arrows, filmstrip, count, failure card) uses
+   theme-aware viewer tokens instead of the dark-glass constants.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+body.decoder-page #viewer-container {
+  color: var(--viewer-fg);
+  --film-count-reserve: 92px;
+  --film-rail-gutter: 24px;
+  --film-count-right: 24px;
+}
+body.decoder-page #viewer-stage canvas {
+  box-shadow: var(--viewer-image-shadow);
+}
+body.decoder-page .big-stage__meta,
+body.decoder-page #viewer-header {
+  background: var(--viewer-glass);
+  color: var(--viewer-fg);
+  box-shadow: inset 0 0 0 1px var(--viewer-glass-ring);
+}
+body.decoder-page #viewer-header .vh-file {
+  color: var(--viewer-fg);
+}
+body.decoder-page #viewer-header .vh-enc,
+body.decoder-page #viewer-header .vh-dims {
+  color: var(--viewer-fg-muted);
+}
+body.decoder-page #viewer-header i,
+body.decoder-page .big-stage__meta i {
+  background: var(--viewer-glass-ring);
+}
+body.decoder-page .big-stage__arrow {
+  background: var(--viewer-arrow-bg);
+  color: var(--viewer-arrow-fg);
+  box-shadow: inset 0 0 0 1px var(--viewer-glass-ring);
+}
+body.decoder-page .big-stage__film,
+body.decoder-page #viewer-filmstrip {
+  background: var(--viewer-glass);
+  box-shadow: inset 0 0 0 1px var(--viewer-glass-ring);
+}
+body.decoder-page .big-stage__count,
+body.decoder-page #viewerPos {
+  background: var(--viewer-count-bg);
+  color: var(--viewer-count-fg);
+}
+
+body.decoder-page #viewer-filmstrip #viewerPos {
+  color: var(--viewer-count-fg);
+}
+body.decoder-page .filmstrip-thumb {
+  box-shadow: inset 0 0 0 1px var(--viewer-thumb-ring);
+}
+body.decoder-page #viewer-filmstrip .filmstrip-thumb.active,
+body.decoder-page #viewer-filmstrip .filmstrip-thumb.failed.active {
+  box-shadow: inset 0 0 0 2px var(--viewer-thumb-active), 0 8px 20px -10px rgba(0, 0, 0, 0.4);
+}
+body.decoder-page #viewer-filmstrip .filmstrip-thumb:focus:not(:focus-visible) {
+  box-shadow: inset 0 0 0 1px var(--viewer-thumb-ring);
+}
+body.decoder-page #viewer-filmstrip .filmstrip-thumb.active:focus:not(:focus-visible),
+body.decoder-page #viewer-filmstrip .filmstrip-thumb.failed.active:focus:not(:focus-visible) {
+  box-shadow: inset 0 0 0 2px var(--viewer-thumb-active), 0 8px 20px -10px rgba(0, 0, 0, 0.4);
+}
+body.decoder-page .failure-info {
+  color: var(--viewer-fg);
+}
+body.decoder-page .failure-info__title {
+  color: var(--viewer-fg);
+}
+body.decoder-page .failure-info__meta,
+body.decoder-page .failure-info__why,
+body.decoder-page .failure-info__links {
+  color: var(--viewer-fg-muted);
+}
+body.decoder-page .failure-info--card .failure-info__why,
+body.decoder-page .failure-info--card .failure-info__title {
+  color: var(--text);
+}
+body.decoder-page .viewer-placeholder.failed .placeholder-title,
+body.decoder-page .viewer-placeholder.plain .placeholder-title {
+  color: var(--viewer-fg);
+}
+body.decoder-page .viewer-placeholder.failed .placeholder-msg,
+body.decoder-page .viewer-placeholder.plain .placeholder-msg,
+body.decoder-page .viewer-placeholder .placeholder-msg {
+  color: var(--viewer-fg-muted);
+}
+
+/* Filmstrip: full-rail centring. The count pill is absolutely pinned at the
+   right and the track reserves symmetric space, so the thumbnail group is
+   centred relative to the WHOLE rail, not just the leftover width. */
+body.decoder-page .big-stage__film,
+body.decoder-page #viewer-filmstrip {
+  position: relative;
+  gap: 0;
+}
+body.decoder-page .filmstrip-track {
+  width: calc(100% + 2 * var(--film-rail-gutter));
+  margin-inline: calc(-1 * var(--film-rail-gutter));
+  padding-left: var(--film-count-reserve);
+  padding-right: var(--film-count-reserve);
+}
+body.decoder-page .filmstrip-track.has-overflow {
+  justify-content: flex-start;
+  padding-left: var(--film-rail-gutter);
+}
+body.decoder-page .big-stage__count,
+body.decoder-page #viewerPos {
+  position: absolute;
+  right: var(--film-count-right);
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0;
+  z-index: 3;
+}
+
+@media (max-width: 560px) {
+  body.decoder-page #viewer-container {
+    --film-count-reserve: 78px;
+    /* Keep the first thumbnail on the same 20px gutter as the results grid,
+       not flush against the viewport edge. */
+    --film-rail-gutter: 20px;
+    --film-count-right: 20px;
+  }
+  body.decoder-page #viewer-filmstrip {
+    padding-inline: 20px;
+  }
+  body.decoder-page .filmstrip-track {
+    scroll-padding-left: var(--film-rail-gutter);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   RESULTS GRID (UI4): always visible below the viewer, scrolls in its own
+   capped region so a 200-file batch never grows the page to 500 cards tall.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+body.decoder-page #file-list.results {
+  max-height: none;
+  overflow-y: visible;
+  overscroll-behavior: auto;
+  padding: 2px 6px 2px 2px;
+  scrollbar-gutter: auto;
+  align-content: start;
+}
+body.decoder-page .results-block {
+  padding-bottom: 84px;
+}
+
+/* Remaining viewer surfaces through the same tokens so a viewer-mode change
+   never needs component-level rewrites. */
+body.decoder-page .filmstrip-thumb {
+  background: var(--viewer-tile-bg);
+}
+
+body.decoder-page .failure-info__links a,
+body.decoder-page .failure-info__candidates,
+body.decoder-page .failure-info__copy,
+body.decoder-page .failure-info__try {
+  color: var(--viewer-link);
+}
+
+body.decoder-page .big-stage__arrow:hover {
+  background: var(--viewer-arrow-hover-bg);
+}
+
+body.decoder-page #viewer-filmstrip .filmstrip-thumb:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--viewer-focus-ring), 0 0 0 2px
+    color-mix(in srgb, var(--viewer-focus-ring) 35%, transparent);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   EDGE-CASE UI (UI5): batch summary, skip link, card focus, load-failed
+   ═══════════════════════════════════════════════════════════════════════════ */
+/* Batch summary: a compact glass toast that floats below the nav, animates
+   in and out, and never changes page geometry. */
+.batch-notice {
+  position: fixed;
+  top: calc(var(--nav-h, 52px) + 10px);
+  left: 50%;
+  z-index: 9000;
+  width: min(560px, calc(100vw - 24px));
+  padding: 0;
+  background: transparent;
+  border: 0;
+  opacity: 0;
+  transform: translate(-50%, -8px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.batch-notice.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+}
+.batch-notice.is-hiding {
+  opacity: 0;
+  transform: translate(-50%, -8px);
+  pointer-events: none;
+}
+.batch-notice__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 8px 8px 14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface, #fff) 88%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  backdrop-filter: saturate(180%) blur(18px);
+  box-shadow: inset 0 0 0 1px var(--border), 0 20px 44px -28px rgba(0, 0, 0, 0.45);
+}
+.batch-notice__text {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: var(--text);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.batch-notice__dismiss {
+  flex: none;
+  width: auto;
+  min-height: 32px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.batch-notice__dismiss:hover {
+  background: var(--fog);
+}
+@media (prefers-reduced-motion: reduce) {
+  .batch-notice {
+    transition: none;
+  }
+}
+@media (max-width: 560px) {
+  .batch-notice {
+    top: calc(var(--nav-h, 48px) + 8px);
+    width: calc(100vw - 20px);
+  }
+  .batch-notice__inner {
+    gap: 6px;
+    padding: 7px 7px 7px 12px;
+  }
+  .batch-notice__text {
+    font-size: 12px;
+  }
+  body.decoder-page .batch-notice__dismiss {
+    width: auto;
+    min-height: 32px;
+    padding: 0 7px;
+  }
+}
+.skip-link--results {
+  position: absolute;
+  left: 16px;
+  top: 12px;
+  z-index: 30;
+  transform: translateY(-200%);
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--surface, #fff);
+  color: var(--text);
+  box-shadow: 0 0 0 1px var(--card-ring, #e5e5ea);
+  font-size: 13px;
+}
+.skip-link--results:focus {
+  transform: translateY(0);
+}
+.file-card[data-card-id] {
+  cursor: pointer;
+}
+.file-card[data-card-id]:focus-visible {
+  outline: 3px solid var(--viewer-focus-ring, #0a84ff);
+  outline-offset: 3px;
+}
+.load-failed {
+  margin: 24px auto;
+  padding: 20px;
+  border-radius: 14px;
+  background: color-mix(in srgb, #ff453a 8%, var(--surface, #fff));
+  color: var(--text);
+  text-align: center;
+}
+.load-failed .btn {
+  margin-left: 10px;
+}
+/* EDGE tap targets: phone controls are at least 44×44 CSS px (edge-audit F13). */
+@media (max-width: 560px) {
+  body.decoder-page .big-stage__arrow,
+  body.decoder-page .icon-btn,
+  body.decoder-page #addFilesBtn,
+  body.decoder-page #helpBtn,
+  body.decoder-page .segmented button,
+  body.decoder-page .toolbar .btn,
+  body.decoder-page .toolbar__actions .btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   B5: mobile results, 320 reflow, contrast, touch and no-JS
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Nav scrim for the collapsed drawer. */
+.nav-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(0, 0, 0, 0.32);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.nav-scrim.is-on {
+  opacity: 1;
+  pointer-events: auto;
+}
+body.nav-open .top-nav {
+  z-index: 50;
+}
+
+/* Small batches scroll with the page; only large batches get a bounded
+   region, and then the hint above the grid explains it. */
+body.decoder-page:not(.results-many) #file-list.results {
+  max-height: none;
+  overflow: visible;
+  overscroll-behavior: auto;
+  padding-right: 0;
+}
+body.decoder-page.results-many #file-list.results {
+  max-height: 1600px;
+  overflow-y: auto;
+  overscroll-behavior: auto;
+}
+body.decoder-page .results-window-hint {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+/* The hint lives in the results head; keep it in normal flow. A sticky rule
+   here made it slide around while the inner grid scrolled. */
+body.decoder-page.results-many .results-window-hint {
+  position: static;
+}
+
+/* 320 px: restore the gutter, let the action row wrap, keep the select inside. */
+@media (max-width: 360px) {
+  body.decoder-page .container {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  body.decoder-page #file-list .file-card .info > .actions {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  body.decoder-page #file-list .file-card .info > .actions select.fmt-select {
+    margin-left: 0;
+    max-width: 100%;
+    min-width: 0;
+  }
+  body.decoder-page #file-list .file-card .result__body {
+    overflow: visible;
+  }
+  body.decoder-page .results-head h2 {
+    font-size: clamp(24px, 7vw, 30px);
+  }
+}
+
+/* 361–480 px phones (390/414/428): `.results-block` resets the horizontal
+   padding of `.container`, so the results heading and cards used to run to
+   the screen edge here while 360px and desktop were padded. Restore the
+   20px gutter for this band only, and let the card action row wrap so
+   "保存 JPEG" / "Save JPEG" never breaks and "另存为" / "Save as" never
+   stacks one glyph per line. */
+@media (min-width: 361px) and (max-width: 480px) {
+  body.decoder-page .container.results-block {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  body.decoder-page #file-list .file-card .info > .actions {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  body.decoder-page #file-list .file-card .info > .actions .actions-format {
+    margin-left: 0;
+  }
+}
+
+/* Contrast: inactive format labels 4.5:1, selected segment boundary 3:1. */
+body.decoder-page .segmented button:not(.is-on) {
+  color: #4a4a4f;
+}
+:root[data-theme="dark"] body.decoder-page .segmented button:not(.is-on) {
+  color: #c7c7cc;
+}
+body.decoder-page .segmented button.is-on {
+  box-shadow: 0 0 0 1px #86868b, 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+:root[data-theme="dark"] body.decoder-page .segmented button.is-on {
+  box-shadow: 0 0 0 1px #8e8e93;
+}
+:root[data-theme="dark"] .guide-step__num {
+  color: #d1d1d6;
+  background: #2c2c2e;
+}
+
+/* Touch targets: 44×44 minimum on phones. */
+@media (max-width: 560px) {
+  body.decoder-page .icon-btn,
+  body.decoder-page #addFilesBtn,
+  body.decoder-page #helpBtn,
+  body.decoder-page .segmented button,
+  body.decoder-page #file-list .file-card .info > .actions .btn,
+  body.decoder-page #file-list .file-card .info > .actions select.fmt-select {
+    min-height: 44px;
+  }
+  body.decoder-page #file-list .file-card .info > .actions select.fmt-select {
+    min-width: 72px;
+  }
+}
+body.decoder-page .nojs-notice {
+  margin: 12px auto 0;
+  max-width: 640px;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* 320 guide rail: keep the step number and content in one column. */
+@media (max-width: 360px) {
+  .guide-step {
+    grid-template-columns: 1fr;
+  }
+  .guide-step__head {
+    position: static;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   POST-LAUNCH POLISH: delayed loading pill + labelled Add files control
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Fixed status pill: appears after 2 s only, so a fast load never flashes
+   loading text and the drop card never shifts when it does appear. */
+body.decoder-page .decoding {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 60;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  color: var(--text);
+  box-shadow: 0 0 0 1px var(--card-ring, rgba(0, 0, 0, 0.1)), 0 12px 30px -12px rgba(0, 0, 0, 0.28);
+  font-size: 13px;
+  max-width: calc(100vw - 32px);
+  white-space: nowrap;
+}
+body.decoder-page .decoding[hidden] {
+  display: none;
+}
+@media (max-width: 560px) {
+  body.decoder-page .decoding {
+    bottom: 16px;
+    max-width: calc(100vw - 24px);
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+/* Toolbar: filename block gets a second row with the count + Add files. */
+body.decoder-page .toolbar__file {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+body.decoder-page .toolbar__sub-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  min-width: 0;
+}
+body.decoder-page .add-files-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  gap: 6px;
+  height: auto;
+  min-height: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--card-ring, rgba(0, 0, 0, 0.12));
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+}
+body.decoder-page .add-files-btn svg {
+  width: 13px;
+  height: 13px;
+}
+body.decoder-page .add-files-btn:hover {
+  background: var(--fog);
+}
+body.decoder-page .add-files-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+body.decoder-page .add-files-btn:active {
+  transform: translateY(1px);
+}
+@media (max-width: 560px) {
+  body.decoder-page .add-files-btn {
+    min-height: 44px;
+    height: auto;
+    padding: 11px 16px;
+    font-size: 13px;
+    line-height: 1.2;
+  }
+  body.decoder-page .toolbar__sub-row {
+    gap: 6px 8px;
+  }
+}
+
+/* Remove the old circular-icon sizing if any competing rule remains. */
+body.decoder-page #addFilesBtn {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  line-height: 1.2;
+  opacity: 1;
+}
+body.decoder-page #addFilesBtn svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+body.decoder-page #addFilesBtn span {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  body.decoder-page #addFilesBtn {
+    height: auto;
+    min-height: 44px;
+    padding: 11px 16px;
+    line-height: 1.2;
+  }
+}
+
+/* Sweep fixes: narrow-phone metadata and the retired floating add pill. */
+@media (max-width: 560px) {
+  body.decoder-page .failure-info__meta {
+    word-break: break-word;
+  }
+}
+body.decoder-page .add-files-btn span {
+  color: inherit;
+  font-size: inherit;
+}
+#addFilesBtn:after {
+  content: none;
+}
+
+/* UI fixes: Add files is a label-only pill aligned with the meta row. */
+body.decoder-page .add-files-btn,
+body.decoder-page #addFilesBtn {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  line-height: 1.2;
+  padding: 6px 11px;
+  border: 1px solid var(--card-ring, rgba(0, 0, 0, 0.12));
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  box-shadow: none;
+  opacity: 1;
+  font-family: var(--font-text);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  white-space: nowrap;
+  cursor: pointer;
+  transform: none;
+}
+body.decoder-page .add-files-btn span,
+body.decoder-page #addFilesBtn span {
+  display: inline-flex;
+  align-items: center;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+body.decoder-page .add-files-btn:hover,
+body.decoder-page #addFilesBtn:hover {
+  background: var(--fog);
+}
+body.decoder-page .add-files-btn:focus-visible,
+body.decoder-page #addFilesBtn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+body.decoder-page .add-files-btn:active,
+body.decoder-page #addFilesBtn:active {
+  transform: translateY(1px);
+}
+@media (max-width: 560px) {
+  body.decoder-page .add-files-btn,
+  body.decoder-page #addFilesBtn {
+    height: auto;
+    min-height: 44px;
+    padding: 11px 16px;
+    font-size: 13px;
+    line-height: 1.2;
+  }
+}
+
+/* Mobile drawer: lock background scrolling while the scrim is open. */
+
+/* 320px card actions: the "Save as" label and its format select are one
+   unit (see .actions-format); give that unit the full row so the label never
+   stacks one glyph per line at the narrowest phone. Kept last so it wins over
+   the generic 560px touch-target min-width. */
+@media (max-width: 360px) {
+  body.decoder-page #file-list .file-card .info > .actions .actions-format {
+    width: 100%;
+  }
+  body.decoder-page #file-list .file-card .info > .actions .actions-label {
+    white-space: nowrap;
+  }
+  body.decoder-page #file-list .file-card .info > .actions select.fmt-select {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
+/* Candidate recovery dialog: preview-only, explicit save. */
+.candidate-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(760px, calc(100vw - 32px));
+  max-height: min(84vh, 760px);
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 30px 90px -30px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+}
+.candidate-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+}
+.candidate-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px 8px;
+}
+.candidate-header h2 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.candidate-close {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fog);
+  color: var(--text);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.candidate-note {
+  margin: 0;
+  padding: 0 20px 14px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.candidate-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0 20px 18px;
+  overflow: auto;
+  max-height: 56vh;
+}
+.candidate-option {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--fog);
+  color: var(--text);
+  font: inherit;
+  font-size: 11.5px;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+.candidate-option canvas {
+  display: block;
+  width: 100%;
+  max-height: 150px;
+  object-fit: contain;
+  border-radius: 7px;
+  background: #111;
+}
+.candidate-option.active {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.candidate-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 24px 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.candidate-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 14px 20px 18px;
+  border-top: 1px solid var(--border);
+}
+.candidate-save[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+@media (max-width: 560px) {
+  .candidate-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .candidate-dialog {
+    width: calc(100vw - 20px);
+  }
+}
+
+/* Hide the visual stage arrows whenever the failure card is on screen on
+   phones. The card is wider than the arrow clearance, and failed filmstrip
+   thumbs remain the navigation target. */
+@media (max-width: 560px) {
+  body.decoder-page:has(.failure-info--band) .big-stage__arrow {
+    display: none;
+  }
+}
+
+/* Fit the viewer canvas to the stage. Small source thumbnails must not sit at
+   intrinsic size (the phone "black pill" bug); JS sets these two custom props. */
+body.decoder-page #viewer-stage canvas {
+  width: var(--viewer-canvas-w, auto) !important;
+  height: var(--viewer-canvas-h, auto) !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain;
+}
+
+/* Disabled candidate save must read as disabled in both themes, especially
+   against the dark dialog surface. */
+.candidate-dialog .candidate-save[disabled] {
+  opacity: 1;
+  background: var(--fog);
+  color: var(--muted);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* Failure card — plain and direct. Repairs the mono inheritance from
+   .viewer-stage-content and gives one primary recovery action, one text
+   secondary, and a quiet utility row. */
+body.decoder-page .failure-info {
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+@media (min-width: 561px) {
+  body.decoder-page #viewer-stage > .viewer-stage-content > .viewer-placeholder.failed {
+    width: min(560px, calc(100% - 96px));
+  }
+}
+body.decoder-page .failure-info--band {
+  width: 100%;
+  padding: 22px 24px 18px;
+  border-radius: 16px;
+  gap: 0;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--border), 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+body.decoder-page .failure-info--band .failure-info__head {
+  display: block;
+}
+body.decoder-page .failure-info--band .failure-info__heading {
+  display: block;
+}
+body.decoder-page .failure-info--band .failure-info__title {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.25;
+  font-weight: 620;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+body.decoder-page .failure-info--band .failure-info__meta {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+body.decoder-page .failure-info--band .failure-info__why {
+  margin: 12px 0 0;
+  max-width: 52ch;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+body.decoder-page .failure-info__primary-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 16px;
+}
+body.decoder-page .failure-info--band .failure-info__candidates {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: #0066cc;
+  color: #fff !important;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+body.decoder-page .failure-info--band .failure-info__candidates:hover {
+  background: #005bb5;
+}
+body.decoder-page .failure-info--band .failure-info__try {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+body.decoder-page .failure-info--band .failure-info__try:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+body.decoder-page .failure-info--band .failure-info__links--utility {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  border-top: 0;
+  color: var(--faint);
+  font-size: 12.5px;
+}
+body.decoder-page .failure-info--band .failure-info__links--utility a,
+body.decoder-page .failure-info--band .failure-info__links--utility button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted) !important;
+  font: inherit;
+  font-size: 12.5px;
+  text-decoration: none;
+  cursor: pointer;
+}
+body.decoder-page .failure-info--band .failure-info__links--utility a:hover,
+body.decoder-page .failure-info--band .failure-info__links--utility button:hover {
+  color: var(--text) !important;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 560px) {
+  body.decoder-page #viewer-stage > .viewer-stage-content > .viewer-placeholder.failed {
+    width: min(520px, calc(100% - 24px));
+  }
+  body.decoder-page .failure-info--band {
+    padding: 19px 18px 15px;
+    border-radius: 15px;
+  }
+  body.decoder-page .failure-info--band .failure-info__title {
+    font-size: 18px;
+  }
+  body.decoder-page .failure-info--band .failure-info__why {
+    margin-top: 10px;
+    font-size: 13.5px;
+  }
+  body.decoder-page .failure-info__primary-actions {
+    margin-top: 14px;
+    gap: 14px;
+  }
+  body.decoder-page .failure-info--band .failure-info__candidates {
+    min-height: 46px;
+    padding: 0 18px;
+    font-size: 13.5px;
+  }
+  body.decoder-page .failure-info--band .failure-info__try {
+    min-height: 46px;
+    font-size: 13px;
+  }
+  body.decoder-page .failure-info--band .failure-info__links--utility {
+    margin-top: 8px;
+    gap: 0 14px;
+  }
+  body.decoder-page .failure-info--band .failure-info__links--utility a,
+  body.decoder-page .failure-info--band .failure-info__links--utility button {
+    min-height: 44px;
+    font-size: 12px;
+  }
+}
+
+/* Results section: the sampled ambient light spreads beyond the card field,
+   like the viewer band, instead of sitting inside a box behind the grid. */
+body.decoder-page .results-block {
+  position: relative;
+  isolation: isolate;
+}
+body.decoder-page .results-block::before {
+  content: "";
+  position: absolute;
+  top: -80px;
+  bottom: -60px;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  background: radial-gradient(
+      32% 58% at 10% 58%,
+      color-mix(in srgb, var(--ambient-1, transparent) 24%, transparent) 0%,
+      transparent 76%
+    ),
+    radial-gradient(
+      32% 58% at 90% 58%,
+      color-mix(in srgb, var(--ambient-2, transparent) 24%, transparent) 0%,
+      transparent 76%
+    ),
+    radial-gradient(
+      42% 44% at 50% 92%,
+      color-mix(in srgb, var(--ambient-3, transparent) 20%, transparent) 0%,
+      transparent 78%
+    );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 20%,
+    #000 82%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 20%, #000 82%, transparent 100%);
+}
+body.decoder-page .results-block[data-ambient="on"]::before {
+  opacity: 1;
+}
+body.decoder-page .results-block > * {
+  position: relative;
+  z-index: 1;
+}
+body:not(.results-many) .results-footer {
+  display: none;
+}
+.results-range {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.results-more-cue {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--card-ring), 0 10px 24px -18px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+.results-more-cue svg {
+  width: 14px;
+  height: 14px;
+}
+.results-more-cue:hover {
+  background: var(--fog);
+}
+.results-more-cue:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+.results-more-cue:disabled:hover {
+  background: var(--surface);
+}
+@media (prefers-reduced-motion: reduce) {
+  .results-window::before {
+    transition: none;
+  }
+}
+
+/* Liquid-glass edges for the capped results viewport. The strips sit above the
+   scroller and footer, never intercept input, and appear only while there is
+   content hidden at that edge. */
+.results-glass {
+  position: absolute;
+  inset: 0 0 48px;
+  z-index: 2;
+  pointer-events: none;
+}
+.results-glass span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 34px;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+  background: var(--glass-nav-bg);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  backdrop-filter: saturate(180%) blur(16px);
+}
+.results-glass__top {
+  top: 0;
+  -webkit-mask-image: linear-gradient(to bottom, #000 10%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 10%, transparent 100%);
+  border-bottom: 1px solid var(--glass-nav-hairline);
+}
+.results-glass__bottom {
+  bottom: 0;
+  -webkit-mask-image: linear-gradient(to top, #000 10%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 10%, transparent 100%);
+  border-top: 1px solid var(--glass-nav-hairline);
+}
+.results-window.is-scrolled .results-glass__top,
+.results-window.is-capped .results-glass__bottom {
+  opacity: 1;
+}
+body:not(.results-many) .results-glass {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .results-glass span {
+    transition: none;
+  }
+}
+
+/* New result cards settle with opacity only, so hover transforms and layout
+   are untouched. The stagger is capped at eight steps. */
+body.decoder-page #file-list .file-card {
+  animation: result-card-settle 0.24s var(--ease-out) backwards;
+  animation-delay: calc(var(--card-order, 0) * 14ms);
+}
+@keyframes result-card-settle {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.decoder-page #file-list .file-card {
+    animation: none;
+  }
+}
+
+/* The status bar is opaque: its text sits above a content-derived ambient
+   field, so its contrast must not depend on the batch colours. The ambient is
+   clipped at the footer boundary, and the glass strip stops above it. */
+body.decoder-page .results-footer {
+  position: relative;
+  z-index: 3;
+  margin-top: 0;
+  padding: 10px 0 8px;
+  background: var(--surface);
+}
+body.decoder-page .results-block::before {
+  bottom: var(--results-footer-h, 0px);
+}
+body.decoder-page .results-glass {
+  bottom: var(--results-footer-h, 48px);
+}
+/* Thin native scrollbar: the footer already says more exist, but the scrollbar
+   remains the continuous position indicator and the drag target. */
+body.decoder-page #file-list.results {
+  scrollbar-width: thin;
+  scrollbar-color: var(--muted) transparent;
+}
+
+/* Card action row: readable Inter sizing and comfortable targets, especially
+   for "Save JPEG" and the per-card format select. */
+body.decoder-page #file-list .file-card .info > .actions {
+  gap: 10px;
+  padding-top: 2px;
+}
+body.decoder-page #file-list .file-card .info > .actions .actions-label {
+  font-family: var(--font-text);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+body.decoder-page #file-list .file-card .info > .actions .btn,
+body.decoder-page #file-list .file-card .info > .actions .btn-primary,
+body.decoder-page #file-list .file-card .info > .actions .btn-small {
+  font-size: 13px;
+  padding: 8px 12px;
+  border-radius: 10px;
+}
+body.decoder-page #file-list .file-card .info > .actions select.fmt-select {
+  height: 34px;
+  min-width: 78px;
+  padding: 2px 8px;
+  font-family: var(--font-text);
+  font-size: 12.5px;
+  border-radius: 9px;
+}
+body.decoder-page .results-footer {
+  padding: 10px 12px 8px;
+}
+@media (max-width: 560px) {
+  body.decoder-page #file-list .file-card .info > .actions .btn,
+  body.decoder-page #file-list .file-card .info > .actions .btn-primary,
+  body.decoder-page #file-list .file-card .info > .actions .btn-small,
+  body.decoder-page #file-list .file-card .info > .actions select.fmt-select {
+    min-height: 44px;
+  }
+  body.decoder-page #file-list .file-card .info > .actions select.fmt-select {
+    min-width: 72px;
+  }
+}
+
+/* 320 reflow: below 341px the two-column card is too narrow for one line, so
+   the row wraps deliberately and the select stays inside the card. */
+@media (max-width: 340px) {
+  body.decoder-page #file-list .file-card .info > .actions {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  body.decoder-page #file-list .file-card .info > .actions select.fmt-select {
+    min-width: 0;
+    width: auto;
+    max-width: 100%;
+  }
+}
+@media (max-width: 340px) {
+  body.decoder-page #file-list .file-card .info > .actions .actions-format {
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
+}
+@media (max-width: 340px) {
+  body.decoder-page #file-list .file-card .info {
+    width: auto;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  body.decoder-page #file-list .file-card .info > .actions {
+    max-width: 100%;
+    width: 100%;
+  }
+}
+@media (max-width: 340px) {
+  body.decoder-page #file-list .file-card .info {
+    width: calc(100% - 28px);
+    max-width: calc(100% - 28px);
+  }
+}
+@media (max-width: 340px) {
+  body.decoder-page #file-list .file-card .info > .actions .actions-format {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    width: 100%;
+  }
+  body.decoder-page #file-list .file-card .info > .actions .actions-label {
+    flex: none;
+    font-size: 11.5px;
+  }
+  body.decoder-page #file-list .file-card .info > .actions select.fmt-select {
+    flex: 1 1 48px;
+    min-width: 48px;
+    padding: 2px 4px;
+    font-size: 11.5px;
+  }
+}
+
+/* Database containers are not image results. They live below the grid as
+   compact full-width notices instead of occupying a grid slot. */
+.database-notices {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 24px;
+}
+.database-notice {
+  width: 100%;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.database-notice__name {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--text);
+  font-family: var(--font-text);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.database-notice .failure-info--band {
+  width: 100%;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.database-notice .failure-info__title {
+  font-size: 15px;
+}
+.database-notice .failure-info__why {
+  max-width: 62ch;
+}
+@media (max-width: 560px) {
+  .database-notice {
+    padding: 14px;
+  }
+}
+.database-notice .failure-info--band {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* The back-to-top markup is a button; match the 44px target in both themes. */
+body.decoder-page #backToTop button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fog);
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+  cursor: pointer;
+}
+body.decoder-page #backToTop button:hover {
+  color: var(--text);
+}
+@media (prefers-reduced-motion: reduce) {
+  body.decoder-page .results-block::before {
+    transition: none;
+  }
+}
+
+/* Card action row. One line at every width from 320 up: the button collapses
+   to the short "Save" label on phones, the select keeps its accessible label.
+   The label is a real element, not a ::after, so flex centring is exact. */
+body.decoder-page #file-list .file-card .info > .actions {
+  flex-wrap: nowrap;
+  gap: 8px;
+  padding-top: 2px;
+}
+body.decoder-page #file-list .file-card .info > .actions .btn-label--short {
+  display: none;
+}
+body.decoder-page #file-list .file-card .info > .actions .btn,
+body.decoder-page #file-list .file-card .info > .actions .btn-primary,
+body.decoder-page #file-list .file-card .info > .actions .btn-small {
+  flex: none;
+  justify-content: center;
+  align-items: center;
+  padding: 7px 12px;
+  border-radius: 10px;
+  font-family: var(--font-text);
+  font-size: 13px;
+  white-space: nowrap;
+}
+body.decoder-page #file-list .file-card .info > .actions .actions-label {
+  font-family: var(--font-text);
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+body.decoder-page #file-list .file-card .info > .actions .actions-format {
+  flex: none;
+  margin-left: auto;
+  gap: 4px;
+}
+body.decoder-page #file-list .file-card .info > .actions select.fmt-select {
+  min-width: 64px;
+  width: auto;
+  height: 32px;
+  padding: 2px 6px;
+  border-radius: 9px;
+  font-family: var(--font-text);
+  font-size: 12.5px;
+}
+@media (max-width: 560px) {
+  body.decoder-page #file-list .file-card .info > .actions {
+    gap: 8px;
+  }
+  body.decoder-page #file-list .file-card .info > .actions .actions-label {
+    display: none;
+  }
+  body.decoder-page #file-list .file-card .info > .actions .btn-label--long {
+    display: none;
+  }
+  body.decoder-page #file-list .file-card .info > .actions .btn-label--short {
+    display: inline;
+  }
+  body.decoder-page #file-list .file-card .info > .actions .btn,
+  body.decoder-page #file-list .file-card .info > .actions .btn-primary,
+  body.decoder-page #file-list .file-card .info > .actions .btn-small {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: 12.5px;
+  }
+  body.decoder-page #file-list .file-card .info > .actions .actions-format {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  body.decoder-page #file-list .file-card .info > .actions select.fmt-select {
+    min-width: 56px;
+    min-height: 44px;
+    padding: 2px 6px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 360px) {
+  body.decoder-page #file-list .file-card .info > .actions {
+    gap: 6px;
+  }
+  body.decoder-page #file-list .file-card .info > .actions .btn,
+  body.decoder-page #file-list .file-card .info > .actions .btn-primary,
+  body.decoder-page #file-list .file-card .info > .actions .btn-small {
+    padding: 0 10px;
+  }
+  body.decoder-page #file-list .file-card .info > .actions select.fmt-select {
+    min-width: 0;
+    padding: 2px 4px;
+  }
+}
+/* Tiny phones (320-340): the two-column card cannot hold Save + format on one
+   line, so the format control takes its own full-width row instead of being
+   crushed to an unreadable width. */
+@media (max-width: 340px) {
+  body.decoder-page #file-list .file-card .info > .actions {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  body.decoder-page #file-list .file-card .info > .actions .actions-format {
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
+  body.decoder-page #file-list .file-card .info > .actions select.fmt-select {
+    flex: 1 1 48px;
+    min-width: 48px;
+  }
+}
