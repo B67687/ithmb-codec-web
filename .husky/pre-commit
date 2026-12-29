@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# Nothing staged: nothing to check.
+if git diff --cached --quiet; then
+  exit 0
+fi
+
+# gitleaks secret scan — fail fast if staged changes leak secrets (defense in depth)
+if command -v gitleaks >/dev/null 2>&1; then
+  if ! gitleaks git --pre-commit --staged --no-banner --exit-code 1 --redact 2>/tmp/gitleaks-hook.log; then
+    echo "GITLEAKS: secrets or high-entropy strings found in staged changes — aborting commit" >&2
+    cat /tmp/gitleaks-hook.log >&2
+    echo "Use git commit --no-verify to bypass this check." >&2
+    exit 1
+  fi
+  echo "=== gitleaks scan clean ==="
+else
+  echo "— gitleaks not installed; skipping scan (install to ~/.local/bin/gitleaks)" >&2
+fi
+# Format staged code before anything expensive runs. This is the "autoformat
+# on commit" gate: if the formatter changes a file, the change is re-staged.
+echo "=== Formatting staged files ==="
+npx --yes @biomejs/biome@1.9.4 format --write .
+format_result=$?
+if [ $format_result -ne 0 ]; then
+  echo "format gate FAILED — aborting commit"
+  exit $format_result
+fi
+git add -u
+
+# Type errors are cheaper to catch here than in CI after the browser matrix.
+echo "=== Running typecheck ==="
+if ! bun run typecheck; then
+  echo "typecheck FAILED — aborting commit"
+  exit 1
+fi
+
+# Generated artifacts (hashed modules/pages) must be committed with their
+# source. Build here, then stage the deterministic output so CI's build diff
+# check does not fail after a clean checkout.
+echo "=== Building generated artifacts ==="
+if ! bun run build; then
+  echo "build FAILED — aborting commit"
+  exit 1
+fi
+git add -u
+
+# i18n integrity gate — fail fast before tests if key parity / raw literals / t() refs broken
+echo "=== Running i18n integrity gate ==="
+bun scripts/check-i18n.mts
+i18n_result=$?
+if [ $i18n_result -ne 0 ]; then
+  echo "i18n integrity gate FAILED — aborting commit"
+  exit $i18n_result
+fi
+# wasm drift: committed wasm imports must all be provided by the loader glue
+# (a rebuild adding imports breaks the decoder at runtime — see script header)
+if ! bash scripts/check-wasm-drift.sh; then
+  echo "wasm drift check FAILED — aborting commit"
+  exit 1
+fi
+echo "=== Running pre-commit Playwright smoke tests ==="
+# No manual http-server here: playwright.config.ts already manages its own
+# webServer on :8899 (reuseExistingServer locally, fresh start in CI). A
+# hook-owned server only caused EADDRINUSE fights and orphaned processes
+# when the hook was killed (kill $SERVER_PID killed npx, not http-server).
+# BASE_URL pins the tests at the LOCAL server — never the live site
+# (playwright.config.ts would default to https://ithmb-codec.dev otherwise,
+# giving false confidence by testing the deployed code, not your changes).
+# Smoke runs chromium-only (matches package.json test:quick): firefox/webkit
+# browsers are not installed here; running all 3 projects hangs the hook.
+# timeout 600 keeps a hung run from blocking commits forever.
+if command -v timeout >/dev/null 2>&1; then
+  timeout 600 env BASE_URL=http://localhost:8899 npx playwright test --project=chromium tests/pages.spec.ts tests/ithmb-decoder.spec.ts tests/gallery.spec.ts --reporter=list
+else
+  env BASE_URL=http://localhost:8899 npx playwright test --project=chromium tests/pages.spec.ts tests/ithmb-decoder.spec.ts tests/gallery.spec.ts --reporter=list
+fi
+result=$?
+echo "=== Smoke tests completed (exit=$result) ==="
+exit $result
